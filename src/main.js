@@ -118,13 +118,26 @@ document.querySelector('#edge').setAttribute('d','M'+points.join(' L')+'Z')
 gsap.registerPlugin(ScrollTrigger)
 const media = gsap.matchMedia()
 media.add('(hover: none) and (prefers-reduced-motion: no-preference)',()=>{
+  let disposed = false
   gsap.utils.toArray('#recipes img').forEach(img=>{
-    gsap.from(img,{
+    const entrance = gsap.from(img,{
       y:20, opacity:.35, scale:.95, duration:.65, ease:'power2.out',
-      clearProps:'transform,opacity',
-      scrollTrigger:{trigger:img.parentElement,start:'top 92%',once:true}
+      paused:true, clearProps:'transform,opacity'
+    })
+    // A imagem lazy pode ficar pronta depois que o cartão entra na tela.
+    ScrollTrigger.create({
+      trigger:img.parentElement, start:'top 92%',
+      endTrigger:img, end:'bottom top',
+      onToggle(self){
+        if(!self.isActive) return
+        const play = ()=>{
+          if(!disposed && self.isActive) entrance.restart()
+        }
+        img.decode().then(play, play)
+      }
     })
   })
+  return ()=>{ disposed = true }
 })
 media.add('(prefers-reduced-motion: no-preference)',()=>{
   gsap.timeline({defaults:{ease:'power3.out'}})
