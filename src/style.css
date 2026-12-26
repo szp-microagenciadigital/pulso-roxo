@@ -1,3 +1,4 @@
+.svg-defs{position:absolute}
 @font-face{font-family:Anton;src:url(./fonts/anton-latin-400-normal.woff2);font-display:swap}
 @font-face{font-family:Outfit;src:url(./fonts/outfit-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
 :root{--ink:#290d39;--gold:#ffb937;--paper:#f8f3e6;--purple:#8546d5}
