@@ -57,9 +57,13 @@ const price = ids => currency.format(ids.reduce((sum,i)=>sum+extras[i][1],16))
 const form = document.querySelector('form')
 const inputs = extras.map(([name,value])=>{
   const label = document.createElement('label')
-  label.innerHTML = `<input type="checkbox">${name}<span>+ ${currency.format(value)}</span>`
+  const input = document.createElement('input')
+  input.type = 'checkbox'
+  const surcharge = document.createElement('span')
+  surcharge.textContent = '+ ' + currency.format(value)
+  label.append(input, name, surcharge)
   form.querySelector('fieldset').append(label)
-  return label.firstElementChild
+  return input
 })
 function update(){
   const ids = inputs.flatMap((el,i)=>el.checked?[i]:[])
@@ -85,10 +89,18 @@ window.addEventListener('pageshow',update)
 for(const [name,ids,file] of bowls){
   const article = document.createElement('article')
   const list = ids.map(i=>extras[i][0].toLowerCase())
-  article.innerHTML = `<h3>${name}</h3><p>Açaí com ${new Intl.ListFormat('pt-BR').format(list)}.</p>
-    <a href="#montar" aria-label="Personalizar ${name} por ${price(ids)}">${price(ids)} <span>Personalizar ↗</span></a>`
-  article.prepend(photo(file,'Bowl '+name))
-  article.querySelector('a').onclick = ()=>{
+  const heading = document.createElement('h3')
+  heading.textContent = name
+  const description = document.createElement('p')
+  description.textContent = `Açaí com ${new Intl.ListFormat('pt-BR').format(list)}.`
+  const link = document.createElement('a')
+  link.href = '#montar'
+  link.setAttribute('aria-label', `Personalizar ${name} por ${price(ids)}`)
+  const action = document.createElement('span')
+  action.textContent = 'Personalizar ↗'
+  link.append(price(ids) + ' ', action)
+  article.append(photo(file,'Bowl '+name), heading, description, link)
+  link.onclick = ()=>{
     inputs.forEach((input,i)=>input.checked=ids.includes(i))
     update()
   }
